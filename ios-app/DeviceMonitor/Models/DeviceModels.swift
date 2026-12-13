@@ -17,8 +17,11 @@ struct LoginResponse: Codable, Sendable {
     let data: LoginData?
 
     func extractToken() -> String? {
-        token ?? accessToken ?? access_token ?? jwt
-            ?? data?.token ?? data?.accessToken ?? data?.access_token ?? data?.jwt
+        // Split the nil-coalescing chain into explicitly-typed sub-expressions so the
+        // Swift type checker does not exceed its complexity budget under Release WMO.
+        let topLevel: String? = token ?? accessToken ?? access_token ?? jwt
+        let nested: String? = data?.token ?? data?.accessToken ?? data?.access_token ?? data?.jwt
+        return topLevel ?? nested
     }
 }
 
@@ -50,8 +53,11 @@ struct RegisterResponse: Codable, Sendable {
     let data: LoginData?
 
     func extractToken() -> String? {
-        token ?? accessToken ?? access_token ?? jwt
-            ?? data?.token ?? data?.accessToken ?? data?.access_token ?? data?.jwt
+        // Split the nil-coalescing chain into explicitly-typed sub-expressions so the
+        // Swift type checker does not exceed its complexity budget under Release WMO.
+        let topLevel: String? = token ?? accessToken ?? access_token ?? jwt
+        let nested: String? = data?.token ?? data?.accessToken ?? data?.access_token ?? data?.jwt
+        return topLevel ?? nested
     }
 }
 
