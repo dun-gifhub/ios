@@ -17,6 +17,7 @@ xcodegen generate
 echo "2. Building iOS archive..."
 rm -rf build
 mkdir -p build
+set +e
 xcodebuild \
   -project DeviceMonitor.xcodeproj \
   -scheme DeviceMonitor \
@@ -28,7 +29,16 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   ONLY_ACTIVE_ARCH=NO \
   -archivePath build/DeviceMonitor.xcarchive \
-  clean archive
+  clean archive 2>&1 | tee build/xcodebuild.log
+XCODE_STATUS=${PIPESTATUS[0]}
+set -e
+
+if [ "$XCODE_STATUS" -ne 0 ]; then
+  echo "================ XCODEBUILD ERRORS ================"
+  grep -nE "error:|fatal error:" build/xcodebuild.log | tail -n 30 || true
+  echo "==================================================="
+  exit "$XCODE_STATUS"
+fi
 
 echo "3. Packaging unsigned .ipa (for AltStore / Sideloadly / Xcode signing)..."
 rm -rf build/Payload build/DeviceMonitor.ipa
