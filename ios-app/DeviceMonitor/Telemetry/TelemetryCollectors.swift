@@ -20,10 +20,17 @@ enum BatteryCollector {
     }
 }
 
-final class NetworkCollector: ObservableObject {
+final class NetworkCollector: ObservableObject, @unchecked Sendable {
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "com.devicemonitor.network")
-    private(set) var currentType: String = "UNKNOWN"
+    private let lock = NSLock()
+    private var _currentType: String = "UNKNOWN"
+
+    var currentType: String {
+        lock.lock()
+        defer { lock.unlock() }
+        return _currentType
+    }
 
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
@@ -37,7 +44,10 @@ final class NetworkCollector: ObservableObject {
             } else {
                 type = "UNKNOWN"
             }
-            self?.currentType = type
+            guard let self = self else { return }
+            self.lock.lock()
+            self._currentType = type
+            self.lock.unlock()
         }
         monitor.start(queue: queue)
     }
@@ -47,14 +57,14 @@ final class NetworkCollector: ObservableObject {
     }
 }
 
-struct CurrentLocationData {
+struct CurrentLocationData: Sendable {
     let latitude: Double
     let longitude: Double
     let accuracy: Float
     let timestamp: String
 }
 
-final class LocationCollector: NSObject, CLLocationManagerDelegate {
+final class LocationCollector: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
     private let manager = CLLocationManager()
     private var continuation: CheckedContinuation<CurrentLocationData?, Never>?
 
@@ -102,6 +112,7 @@ final class LocationCollector: NSObject, CLLocationManagerDelegate {
         }
 
         return await withCheckedContinuation { cont in
+            self.continuation?.resume(returning: nil)
             self.continuation = cont
             manager.requestLocation()
         }

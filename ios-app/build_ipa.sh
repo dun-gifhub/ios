@@ -8,10 +8,14 @@ if ! command -v xcodegen >/dev/null 2>&1; then
   brew install xcodegen
 fi
 
+echo "Xcode version:"
+xcodebuild -version
+
 echo "1. Generating Xcode project..."
 xcodegen generate
 
 echo "2. Building iOS archive..."
+rm -rf build
 mkdir -p build
 xcodebuild \
   -project DeviceMonitor.xcodeproj \
@@ -22,8 +26,9 @@ xcodebuild \
   CODE_SIGN_IDENTITY="" \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGNING_ALLOWED=NO \
+  ONLY_ACTIVE_ARCH=NO \
   -archivePath build/DeviceMonitor.xcarchive \
-  archive
+  clean archive
 
 echo "3. Packaging unsigned .ipa (for AltStore / Sideloadly / Xcode signing)..."
 rm -rf build/Payload build/DeviceMonitor.ipa

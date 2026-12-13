@@ -1,8 +1,7 @@
 import Foundation
 import Security
-import UIKit
 
-final class PreferenceManager {
+final class PreferenceManager: @unchecked Sendable {
     static let defaultApiBaseUrl = "https://qu-n-l-s1k1.onrender.com"
 
     private let defaults = UserDefaults.standard
@@ -78,7 +77,7 @@ final class PreferenceManager {
     }
 
     var deviceName: String {
-        get { defaults.string(forKey: Keys.deviceName) ?? UIDevice.current.name }
+        get { defaults.string(forKey: Keys.deviceName) ?? "iPhone" }
         set { defaults.set(newValue, forKey: Keys.deviceName) }
     }
 

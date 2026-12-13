@@ -278,7 +278,7 @@ struct Spatial3DRadarGrid: View {
                 ForEach([1.0, 0.72, 0.45, 0.2], id: \.self) { scale in
                     Ellipse()
                         .stroke(AppThemeColors.cyanGlow.opacity(0.22 * scale), lineWidth: 1.2)
-                        .frame(width: rx * 2 * scale, height: ry * 2 * scale)
+                        .frame(width: rx * 2 * CGFloat(scale), height: ry * 2 * CGFloat(scale))
                 }
 
                 Path { path in
@@ -292,8 +292,8 @@ struct Spatial3DRadarGrid: View {
                 // Sweep line
                 Path { path in
                     let rad = angle * .pi / 180.0
-                    let tx = center.x + rx * cos(rad)
-                    let ty = center.y + ry * sin(rad)
+                    let tx = center.x + rx * CGFloat(cos(rad))
+                    let ty = center.y + ry * CGFloat(sin(rad))
                     path.move(to: center)
                     path.addLine(to: CGPoint(x: tx, y: ty))
                 }

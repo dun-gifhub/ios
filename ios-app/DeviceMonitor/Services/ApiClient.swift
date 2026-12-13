@@ -20,7 +20,7 @@ enum ApiError: LocalizedError {
     }
 }
 
-final class ApiClient {
+final class ApiClient: @unchecked Sendable {
     private let prefs: PreferenceManager
     private let session: URLSession
     private let encoder = JSONEncoder()

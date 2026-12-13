@@ -8,12 +8,40 @@ enum AppScreen {
     case dashboard
 }
 
+private final class SyncScheduler: @unchecked Sendable {
+    private let lock = NSLock()
+    private var timer: Timer?
+
+    @MainActor
+    func start(interval: TimeInterval, onTick: @escaping @Sendable () -> Void) {
+        stop()
+        let t = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { _ in
+            onTick()
+        }
+        lock.lock()
+        timer = t
+        lock.unlock()
+    }
+
+    func stop() {
+        lock.lock()
+        timer?.invalidate()
+        timer = nil
+        lock.unlock()
+    }
+
+    deinit {
+        stop()
+    }
+}
+
 @MainActor
 final class MainViewModel: ObservableObject {
     let prefs = PreferenceManager()
-    private lazy var api = ApiClient(prefs: prefs)
+    private let api: ApiClient
     private let networkCollector = NetworkCollector()
     private let locationCollector = LocationCollector()
+    private let syncScheduler = SyncScheduler()
 
     @Published var currentScreen: AppScreen = .login
     @Published var selectedTab: Int = 0
@@ -38,10 +66,14 @@ final class MainViewModel: ObservableObject {
 
     @Published var telemetry = TelemetryState()
 
-    private var syncTimer: Timer?
     private var consecutiveFailures = 0
 
     init() {
+        self.api = ApiClient(prefs: prefs)
+        if prefs.deviceName == "iPhone" {
+            prefs.deviceName = UIDevice.current.name
+        }
+
         if prefs.isLinked || (!(prefs.authToken ?? "").isEmpty && !(prefs.deviceId ?? "").isEmpty) {
             currentScreen = .dashboard
         } else if !(prefs.authToken ?? "").isEmpty {
@@ -57,10 +89,6 @@ final class MainViewModel: ObservableObject {
             startPeriodicSync()
             Task { await syncNow() }
         }
-    }
-
-    deinit {
-        syncTimer?.invalidate()
     }
 
     func refreshState() {
@@ -395,8 +423,7 @@ final class MainViewModel: ObservableObject {
     }
 
     func logout() {
-        syncTimer?.invalidate()
-        syncTimer = nil
+        syncScheduler.stop()
         prefs.clearAuth()
         telemetry = TelemetryState(syncStatus: .idle)
         refreshState()
@@ -404,9 +431,8 @@ final class MainViewModel: ObservableObject {
     }
 
     private func startPeriodicSync() {
-        syncTimer?.invalidate()
         let interval = TimeInterval(max(10, prefs.heartbeatIntervalSeconds))
-        syncTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+        syncScheduler.start(interval: interval) { [weak self] in
             Task { @MainActor [weak self] in
                 await self?.reportTelemetry()
             }

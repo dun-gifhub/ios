@@ -1,11 +1,11 @@
 import Foundation
 
-struct LoginRequest: Codable {
+struct LoginRequest: Codable, Sendable {
     let email: String
     let password: String
 }
 
-struct LoginResponse: Codable {
+struct LoginResponse: Codable, Sendable {
     let success: Bool?
     let token: String?
     let accessToken: String?
@@ -22,7 +22,7 @@ struct LoginResponse: Codable {
     }
 }
 
-struct RegisterRequest: Codable {
+struct RegisterRequest: Codable, Sendable {
     let name: String
     let email: String
     let password: String
@@ -38,7 +38,7 @@ struct RegisterRequest: Codable {
     }
 }
 
-struct RegisterResponse: Codable {
+struct RegisterResponse: Codable, Sendable {
     let success: Bool?
     let message: String?
     let error: String?
@@ -55,7 +55,7 @@ struct RegisterResponse: Codable {
     }
 }
 
-struct LoginData: Codable {
+struct LoginData: Codable, Sendable {
     let token: String?
     let accessToken: String?
     let access_token: String?
@@ -63,13 +63,13 @@ struct LoginData: Codable {
     let user: UserInfo?
 }
 
-struct UserInfo: Codable {
+struct UserInfo: Codable, Sendable {
     let id: String?
     let email: String?
     let name: String?
 }
 
-struct DeviceRegisterRequest: Codable {
+struct DeviceRegisterRequest: Codable, Sendable {
     let name: String
     let deviceUuid: String
     var platform: String = "iOS"
@@ -77,7 +77,7 @@ struct DeviceRegisterRequest: Codable {
     let appVersion: String
 }
 
-struct DeviceRegisterResponse: Codable {
+struct DeviceRegisterResponse: Codable, Sendable {
     let success: Bool?
     let message: String?
     let id: String?
@@ -89,7 +89,7 @@ struct DeviceRegisterResponse: Codable {
     }
 }
 
-struct DeviceData: Codable {
+struct DeviceData: Codable, Sendable {
     let id: String?
     let userId: String?
     let name: String?
@@ -114,7 +114,7 @@ struct DeviceData: Codable {
     let isUninstalled: Bool?
 }
 
-struct DeviceTelemetryReportRequest: Codable {
+struct DeviceTelemetryReportRequest: Codable, Sendable {
     let deviceUuid: String
     let name: String
     let studentName: String?
@@ -137,13 +137,13 @@ struct DeviceTelemetryReportRequest: Codable {
     var isNoNetwork: Bool = false
 }
 
-struct DeviceTelemetryReportResponse: Codable {
+struct DeviceTelemetryReportResponse: Codable, Sendable {
     let success: Bool?
     let message: String?
     let data: DeviceData?
 }
 
-struct DeviceListResponse: Codable {
+struct DeviceListResponse: Codable, Sendable {
     let success: Bool?
     let devices: [DeviceData]?
     let data: [DeviceData]?
@@ -153,7 +153,7 @@ struct DeviceListResponse: Codable {
     }
 }
 
-struct HeartbeatRequest: Codable {
+struct HeartbeatRequest: Codable, Sendable {
     let batteryLevel: Int?
     let charging: Bool?
     let networkType: String
@@ -162,31 +162,31 @@ struct HeartbeatRequest: Codable {
     var status: String = "ONLINE"
 }
 
-struct HeartbeatResponse: Codable {
+struct HeartbeatResponse: Codable, Sendable {
     let success: Bool?
     let message: String?
 }
 
-struct LocationUploadRequest: Codable {
+struct LocationUploadRequest: Codable, Sendable {
     let latitude: Double
     let longitude: Double
     let accuracy: Float
     let timestamp: String
 }
 
-struct LocationUploadResponse: Codable {
+struct LocationUploadResponse: Codable, Sendable {
     let success: Bool?
     let message: String?
 }
 
-enum DeviceConnectionStatus: String {
+enum DeviceConnectionStatus: String, Sendable {
     case online = "ONLINE"
     case offline = "OFFLINE"
     case idle = "IDLE"
     case syncing = "SYNCING"
 }
 
-struct TelemetryState {
+struct TelemetryState: Sendable {
     var batteryLevel: Int? = nil
     var isCharging: Bool? = nil
     var networkType: String = "UNKNOWN"

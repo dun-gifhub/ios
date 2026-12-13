@@ -53,7 +53,7 @@ struct MainTabView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     HStack(spacing: 10) {
                         Spatial3DSphereOrb(
                             size: 18,
@@ -71,7 +71,7 @@ struct MainTabView: View {
                     }
                 }
 
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     if viewModel.selectedTab == 0 {
                         Button {
                             Task { await viewModel.syncNow() }
